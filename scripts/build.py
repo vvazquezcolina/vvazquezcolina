@@ -1,25 +1,34 @@
 #!/usr/bin/env python3
 """Pixel-art SVGs for the profile README. Regenerate with: python3 scripts/build.py"""
 
+import math
 import random
 from pathlib import Path
 from xml.sax.saxutils import escape
 
 OUT = Path(__file__).resolve().parent.parent / "assets"
 
-INK = "#0b0820"
-PANEL = "#0d0922"
-PANEL2 = "#1a1238"
-LINE = "#2b2160"
-MUTED = "#a99bd6"
-WHITE = "#f4efff"
-PINK = "#ff3ea5"
-CYAN = "#2de2e6"
+INK = "#1a1410"
+PANEL = "#1c2420"
+PANEL2 = "#26302c"
+LINE = "#3d4b55"
+MUTED = "#b9c4bd"
+WHITE = "#f4f1e8"
+PINK = "#ff8fb1"
+CYAN = "#6fe0ec"
 YELLOW = "#ffd166"
-ORANGE = "#ff8a3d"
-LIME = "#a6f04a"
-VIOLET = "#b18cff"
-GREEN = "#7cffb2"
+ORANGE = "#ff9f5a"
+LIME = "#b5e86b"
+VIOLET = "#c3a6ff"
+GREEN = "#8ef0b5"
+
+# beach café
+SKY = [(0, "#5cc6f2"), (16, "#71cff5"), (32, "#88d8f7"), (48, "#a0e1f9"), (62, "#b8eafb"), (73, "#cdf1fc")]
+SAND, SAND2, SAND_SH = "#f2d9a6", "#ead08f", "#d9b273"
+WOOD_D, WOOD, WOOD_L = "#4e3018", "#7a4f29", "#a06a38"
+THATCH = ["#e3b25c", "#cf9a45", "#b98535", "#f0c978"]
+CREAM, BROWN, ESPRESSO = "#fff3d6", "#5b3a1e", "#2f1c10"
+CHROME, CHROME_D = "#c9d3dc", "#7d8f99"
 
 # ---------------------------------------------------------------- fonts
 
@@ -134,6 +143,7 @@ Z ### ..# .#. #.. ###
 ( .# #. #. #. .#
 ) #. .# .# .# #.
 > #.. .#. ..# .#. #..
+< ..# .#. #.. .#. ..#
 ▶ #.. ##. ### ##. #..
 """
 
@@ -197,6 +207,12 @@ class Layer:
             if e2 <= dx:
                 err += dx
                 y0 += sy
+
+    def disc(self, cx, cy, r, c):
+        for y in range(cy - r, cy + r + 1):
+            for x in range(cx - r, cx + r + 1):
+                if (x - cx) ** 2 + (y - cy) ** 2 <= r * r + r:
+                    self.dot(x, y, c)
 
     def text(self, s, x, y, color, font=BIG, scale=1, gap=1):
         cx = x
@@ -269,6 +285,17 @@ class Scene:
         p = f"a{self.n}"
         self.css.append(
             f"@keyframes {p}{{50%{{opacity:{low}}}}}.{p}{{animation:{p} {dur}s steps(1) infinite {-delay:.3g}s}}"
+        )
+        layer = Layer(p)
+        self.layers.append(layer)
+        return layer
+
+    def drift(self, dx, dur):
+        """Layer that slides dx px and back, one pixel at a time."""
+        self.n += 1
+        p = f"a{self.n}"
+        self.css.append(
+            f"@keyframes {p}{{to{{transform:translateX({dx}px)}}}}.{p}{{animation:{p} {dur}s steps({abs(dx)}) infinite alternate}}"
         )
         layer = Layer(p)
         self.layers.append(layer)
@@ -361,15 +388,20 @@ BOT_DOWN = [
 
 
 def bot_palette(body, dark):
-    return {"k": INK, "b": body, "d": dark, "w": "#1a1033", "e": "#7ff9ff", "a": "#c9b8ff", "y": YELLOW}
+    return {"k": INK, "b": body, "d": dark, "w": "#1d2630", "e": "#7ff9ff", "a": "#9fb0bd", "y": YELLOW}
 
 
-# ---------------------------------------------------------------- hero
+# ---------------------------------------------------------------- scenery
+
+DAY_PALM = {"trunk_hi": "#c99c6a", "trunk_a": "#a57a4c", "trunk_b": "#8a6238",
+            "hi": "#56c46e", "mid": "#2e9150", "dark": "#1c6b3c", "nut": "#6b4423"}
 
 
-def palm(s, base, ctrl, crown, delay, dark=None):
-    """Palm tree with swaying fronds; `dark` turns it into a single-color silhouette."""
-    tone = (lambda c: dark) if dark else (lambda c: c)
+def silhouette(color):
+    return dict.fromkeys(DAY_PALM, color)
+
+
+def palm(s, base, ctrl, crown, delay, colors=DAY_PALM):
     trunk = s.layer()
     for i in range(81):
         t = i / 80
@@ -378,299 +410,345 @@ def palm(s, base, ctrl, crown, delay, dark=None):
         xi, yi = round(x), round(y)
         w = 4 if t < 0.35 else 3
         for dx in range(w):
-            c = "#523560" if dx == 0 else ("#3a2442" if (yi // 3) % 2 else "#2a1933")
-            trunk.dot(xi - w // 2 + dx, yi, tone(c))
+            c = colors["trunk_hi"] if dx == 0 else colors["trunk_a" if (yi // 3) % 2 else "trunk_b"]
+            trunk.dot(xi - w // 2 + dx, yi, c)
     for cx, cy in ((-2, 1), (1, 2), (-1, 3)):
-        trunk.rect(crown[0] + cx, crown[1] + cy, 2, 2, tone("#2a1933"))
+        trunk.rect(crown[0] + cx, crown[1] + cy, 2, 2, colors["nut"])
     fronds = [(-24, -5, 15), (-17, -12, 11), (-6, -14, 7), (6, -14, 7), (17, -12, 11), (24, -5, 15), (-13, 1, 10), (13, 1, 10)]
     for k, layer in enumerate(s.frames(2, 1.6, delay)):
         for dx, dy, droop in fronds:
-            sway = 1 if k else 0
             n = max(abs(dx), abs(dy)) * 2
             for i in range(n + 1):
                 t = i / n
                 x = round(crown[0] + dx * t)
-                y = round(crown[1] + dy * t + (droop + 1.6 * sway) * t * t)
-                layer.dot(x, y, tone("#23946c"))
-                layer.dot(x, y + 1, tone("#11553f"))
+                y = round(crown[1] + dy * t + (droop + 1.6 * k) * t * t)
+                layer.dot(x, y, colors["hi"])
+                layer.dot(x, y + 1, colors["mid"])
                 if t < 0.65:
-                    layer.dot(x, y + 2, tone("#0b3a2f"))
+                    layer.dot(x, y + 2, colors["dark"])
                 if i % 2 == 0 and 0.15 < t < 0.97:
                     for k2 in range(2 if t < 0.75 else 1):
-                        layer.dot(x, y + 2 + k2 + (1 if t < 0.65 else 0), tone("#11553f"))
+                        layer.dot(x, y + 2 + k2 + (1 if t < 0.65 else 0), colors["mid"])
+
+
+def cloud(layer, x, y, w):
+    layer.rect(x, y + 3, w, 4, "#ffffff")
+    for fx, dy, fr in ((0.25, 1, 6), (0.55, -1, 5), (0.82, 2, 7)):
+        layer.disc(x + round(w * fx), y + 3 + dy, max(2, w // fr), "#ffffff")
+    layer.rect(x + 1, y + 7, w - 2, 1, "#d3ecf7")
+
+
+def bot(layer, rows, x, y, body, dark):
+    layer.sprite(rows, x, y, bot_palette(body, dark))
+
+
+def cup(layer, x, y, body=CREAM, coffee="#6b4423"):
+    layer.rect(x, y, 5, 4, body)
+    layer.rect(x, y, 5, 1, coffee)
+    layer.dot(x + 5, y + 1, body)
+    layer.dot(x + 5, y + 2, body)
+    layer.rect(x - 1, y + 4, 7, 1, CHROME_D)
+
+
+def steam(s, spots, dur=1.5):
+    """Wisps that rise over cups; spots = [(x, y_top)]."""
+    for k, layer in enumerate(s.frames(3, dur, alpha=0.85)):
+        for x, y in spots:
+            for j in range(4):
+                layer.dot(x + ((j + k) % 3) - 1, y - j * 2 - k, "#ffffff")
+
+
+def sign_title(layer, s_text, y, w, scale=3):
+    """Cream lettering with a brown outline and drop shadow, readable over sky."""
+    tx = (w - text_w(s_text, scale=scale)) // 2
+    layer.text(s_text, tx, y + 3, ESPRESSO, scale=scale)
+    for dx, dy in ((-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (1, 1), (-1, 2), (0, 2), (1, 2)):
+        layer.text(s_text, tx + dx, y + dy, BROWN, scale=scale)
+    layer.text(s_text, tx, y, lambda j: "#fffaf0" if j < 4 else "#ffe2a8", scale=scale)
+    return tx
+
+
+# ---------------------------------------------------------------- hero
 
 
 def hero():
-    W, H, HZ = 300, 135, 94
+    W, H, HZ, SH = 300, 135, 82, 99
     s = Scene(W, H, 4)
-    rnd = random.Random(26)
+    rnd = random.Random(12)
 
-    sky = s.layer()
-    gradient(sky, [(0, "#06041a"), (14, "#0a0722"), (28, "#0f0a2c"), (40, "#160d38"), (52, "#1f1045"),
-                   (63, "#2c1352"), (73, "#3f175f"), (82, "#5a1d6c"), (89, "#7a2575")], W, HZ)
+    gradient(s.layer(), SKY, W, HZ)
+    sun = s.layer()
+    sun.disc(5, 5, 11, "#ffe27a")
+    sun.disc(5, 5, 8, "#fff6c2")
+    for k, layer in enumerate(s.frames(2, 1.8)):
+        for ang in (15, 45, 75):
+            a = math.radians(ang)
+            for r in range(14, 18 + 3 * k):
+                layer.dot(5 + round(r * math.cos(a)), 5 + round(r * math.sin(a)), "#ffe27a")
 
-    stars = s.layer()
-    twinkles = [s.blink(d, 0.15, rnd.random() * d) for d in (2.3, 3.1, 4.3)]
-    for _ in range(90):
-        x, y = rnd.randrange(2, W - 2), rnd.randrange(1, HZ - 10)
-        if 270 <= x <= 298 and 34 <= y <= 60:
-            continue
-        c = rnd.choice(["#ffffff", "#d9ccff", "#ffc6e8", "#a9ecff", "#ffffff"])
-        (rnd.choice(twinkles) if rnd.random() < 0.4 else stars).dot(x, y, c)
-    for x, y in ((12, 46), (58, 8), (266, 8), (246, 70), (96, 86), (184, 80)):
-        for dx, dy in ((0, -1), (-1, 0), (1, 0), (0, 1)):
-            stars.dot(x + dx, y + dy, "#9f8cff")
-        stars.dot(x, y, "#ffffff")
+    for x, y, w, dx, dur in ((6, 46, 30, 14, 50), (236, 40, 34, -12, 60), (74, 70, 20, 10, 40)):
+        cloud(s.drift(dx, dur), x, y, w)
 
-    moon = s.layer()
-    mx, my, r = 283, 47, 7
-    for y in range(my - r - 5, my + r + 6):
-        for x in range(mx - r - 5, mx + r + 6):
-            d2 = (x - mx) ** 2 + (y - my) ** 2
-            if d2 <= r * r + r:
-                cut = (x - mx + 3) ** 2 + (y - my + 2) ** 2
-                if cut <= (r - 1) ** 2 + r:
-                    moon.dot(x, y, "#1d1350")
-                elif cut <= (r + 1) ** 2 + r:
-                    moon.dot(x, y, "#f2c96e")
-                else:
-                    moon.dot(x, y, "#fff1c1")
-            elif d2 <= (r + 4) ** 2 and (x + y) % 2 == 0:
-                moon.dot(x, y, "#231656")
-
-    # Cancún hotel zone on the horizon
-    city, win, win_blink = s.layer(), s.layer(), s.blink(3.7, 0.2)
-    for x, x_end in ((46, 112), (190, 252)):
-        while x < x_end:
-            w, h = rnd.choice([5, 6, 7, 8, 9]), rnd.randrange(5, 15)
-            city.rect(x, HZ - h, w, h, "#24103f")
-            for wy in range(HZ - h + 2, HZ - 1, 2):
-                for wx in range(x + 1, x + w - 1, 2):
-                    if rnd.random() < 0.3:
-                        (win_blink if rnd.random() < 0.25 else win).dot(wx, wy, rnd.choice(["#ffcf70", "#c79bff", "#ff9ccf"]))
-            x += w + rnd.choice([0, 1, 1, 2])
-
-    L, R = (124, 98), (176, 98)
-    beams = [
-        [(L, (18, -1)), (L, (94, -1)), (R, (206, -1)), (R, (284, -1))],
-        [(L, (-1, 22)), (L, (66, -1)), (R, (234, -1)), (R, (301, 22))],
-        [(L, (44, -1)), (L, (116, -1)), (R, (184, -1)), (R, (256, -1))],
-    ]
-    for layer, frame in zip(s.frames(3, 1.5, alpha=0.4), beams):
-        for (ox, oy), (tx, ty) in frame:
-            layer.line(ox, oy, tx, ty, PINK if ox < 150 else CYAN)
+    for k, layer in enumerate(s.frames(2, 0.8)):
+        for gx, gy in ((257, 51), (270, 55)):
+            wing = -1 if k == 0 else 1
+            for dx in (-3, -2, -1, 1, 2, 3):
+                layer.dot(gx + dx, gy + (wing if abs(dx) == 3 else 0), "#3a4a55")
+            layer.dot(gx, gy + 1, "#3a4a55")
 
     sea = s.layer()
-    for y in range(HZ, 111):
-        for x in range(W):
-            c = "#100c3c"
-            if y == HZ:
-                c = "#c2378a"
-            elif y == HZ + 1:
-                c = "#3a1a6a" if x % 2 else "#100c3c"
-            sea.dot(x, y, c)
-    for _ in range(46):
-        x, y, n = rnd.randrange(0, W), rnd.randrange(HZ + 3, 110), rnd.randrange(3, 10)
-        sea.rect(x, y, n, 1, rnd.choice(["#221c64", "#2d2680"]))
-    for layer in s.frames(3, 1.5):
-        for y in range(HZ + 2, 111, 2):
-            hw = 2 + (y - HZ) // 3
-            for _ in range(2):
-                x = rnd.randrange(mx - hw, mx + hw)
-                layer.rect(x, y, rnd.randrange(2, 5), 1, rnd.choice(["#fff1c1", "#ffd98a", "#c7a8ff"]))
+    for y in range(HZ, SH):
+        c = "#1f9ec4" if y < HZ + 6 else ("#2bb8d4" if y < SH - 5 else "#5ad2dc")
+        sea.rect(0, y, W, 1, c)
+    sea.rect(0, HZ, W, 1, "#178bb0")
+    for _ in range(40):
+        sea.rect(rnd.randrange(W), rnd.randrange(HZ + 2, SH - 3), rnd.randrange(3, 9), 1, rnd.choice(["#4cc6dc", "#178fb5"]))
+    boat = s.drift(-40, 90)
+    boat.rect(232, HZ - 2, 12, 2, "#ffffff")
+    boat.rect(234, HZ, 8, 1, "#c9d3dc")
+    for j in range(9):
+        boat.rect(238 - j // 2, HZ - 3 - j, 1 + j // 2, 1, "#ffffff")
+    boat.rect(238, HZ - 12, 1, 10, WOOD)
+    boat.rect(234, HZ - 6, 4, 1, PINK)
+    for layer in s.frames(3, 1.4):
+        for _ in range(18):
+            layer.rect(rnd.randrange(W), rnd.randrange(HZ + 1, SH - 2), rnd.randrange(1, 3), 1, "#e9fdff")
 
     sand = s.layer()
-    for y in range(111, H):
+    for y in range(SH, H):
         for x in range(W):
-            c = "#2a1b40" if y < 126 else ("#24173a" if (x + y) % 2 or y > 129 else "#2a1b40")
-            sand.dot(x, y, c)
-    for _ in range(120):
-        sand.dot(rnd.randrange(W), rnd.randrange(114, H), rnd.choice(["#36254f", "#1f1434"]))
+            sand.dot(x, y, SAND2 if (x * 7 + y * 3) % 11 == 0 else SAND)
+    for _ in range(90):
+        sand.dot(rnd.randrange(W), rnd.randrange(SH + 2, H), rnd.choice(["#e0bd7c", "#fbe9c4"]))
     for k, layer in enumerate(s.frames(2, 1.8)):
         for x in range(W):
-            y = 111 if ((x + 3 * k) // 5) % 2 else 112
-            layer.dot(x, y, "#bff3ff" if (x + k) % 3 else "#6fcbe8")
-            layer.dot(x, y + 1, "#3a2a5c")
+            y = SH - 1 if ((x + 3 * k) // 5) % 2 else SH
+            layer.dot(x, y, "#ffffff" if (x + k) % 3 else "#bdeff5")
+            layer.dot(x, y + 1, "#dcc08a")
+    shade = s.layer()
+    for x, y, w in ((36, 124, 54), (100, 124, 100), (220, 124, 30)):
+        shade.rect(x, y, w, 2, SAND_SH)
 
-    palm(s, (24, 136), (12, 100), (36, 62), 0)
-    palm(s, (276, 136), (290, 100), (264, 64), 0.8)
+    palm(s, (14, 136), (6, 104), (22, 70), 0)
+    palm(s, (284, 136), (294, 104), (276, 72), 0.8)
 
-    wire, bulbs = s.layer(), [s.blink(1.2, 0.3), s.blink(1.2, 0.3, 0.6)]
-    x0, y0, x1, y1, sag = 40, 67, 262, 69, 9
-    colors = [PINK, YELLOW, CYAN, ORANGE, LIME]
-    for x in range(x0, x1 + 1):
-        t = (x - x0) / (x1 - x0)
-        y = round(y0 + (y1 - y0) * t + sag * 4 * t * (1 - t))
-        wire.dot(x, y, "#3e2d6e")
-        if (x - x0) % 9 == 5:
-            n = (x - x0) // 9
-            bulbs[n % 2].rect(x, y + 1, 2, 2, colors[n % len(colors)])
-            bulbs[n % 2].dot(x, y + 1, "#ffffff")
+    # table under an umbrella: two bots on laptops
+    umb = s.layer()
+    umb.rect(61, 80, 2, 32, WOOD_L)
+    for y in range(78, 87):
+        hw = 4 + (y - 78) * 3
+        for x in range(62 - hw, 62 + hw + 1):
+            if y == 86 and x % 2:
+                continue
+            umb.dot(x, y, "#ff7a59" if ((x - 62) // 5) % 2 else CREAM)
+    umb.rect(61, 76, 2, 2, WOOD)
+    for x, body, dark, delay in ((40, CYAN, "#2a9fae", 0.0), (66, PINK, "#c95a80", 0.25)):
+        a, b = s.frames(2, 0.5, delay)
+        bot(a, BOT_DOWN[:12], x, 94, body, dark)
+        bot(b, BOT_DOWN[:12], x, 95, body, dark)
+    table = s.layer()
+    for lx in (42, 68):
+        panel(table, lx, 105, 11, 7, CHROME, CHROME_D)
+        table.rect(lx + 5, 107, 2, 2, PINK)
+    table.rect(36, 112, 54, 2, WOOD_L)
+    table.rect(36, 114, 54, 1, WOOD)
+    table.rect(42, 115, 2, 9, WOOD)
+    table.rect(82, 115, 2, 9, WOOD)
+    bubble = s.blink(2.2, 0.0)
+    panel(bubble, 22, 90, 17, 9, "#ffffff", CHROME_D)
+    bubble.text("</>", 25, 92, ESPRESSO, SMALL)
+    bubble.dot(39, 96, CHROME_D)
 
-    # DJ bot behind the booth
-    dj_pal = bot_palette(PINK, "#b02a78")
-    dj = s.layer()
-    head = [
-        "...hhhhahhhh...",
-        "..hkkkkkkkkkh..",
-        "..hkbbbbbbbkh..",
-        ".hhkbwwwwwbkhh.",
-        ".hhkbwewewbkhh.",
-        ".hhkbwwwwwbkhh.",
-        "...kbbbbbbbk...",
-        "...kkkkkkkkk...",
-    ]
-    dj.sprite(["......y........"], 143, 82, dj_pal)
-    dj.sprite(head, 143, 83, {**dj_pal, "h": CYAN})
-    dj.sprite(["....kdbbbdk...."] * 9, 143, 91, dj_pal)
-    for layer, (up_x, deck_x) in zip(s.frames(2, 0.9), ((160, 134), (140, 166))):
-        hand = "#e8e0ff"
-        for sx, ex, ey in ((147, deck_x if deck_x < 150 else up_x, 98 if deck_x < 150 else 85),
-                           (153, deck_x if deck_x > 150 else up_x, 98 if deck_x > 150 else 85)):
-            layer.line(sx, 92, ex, ey, PINK, 2)
-            layer.rect(ex, ey, 2, 2, hand)
+    # the palapa café
+    roof = s.layer()
+    for y in range(68, 86):
+        t = (y - 68) / 17
+        x0, x1 = round(138 - t * 52), round(162 + t * 52)
+        for x in range(x0, x1 + 1):
+            c = THATCH[(x * 7919) % 3]
+            if (y - 68) % 5 == 4:
+                c = THATCH[2]
+            elif (x + y * 2) % 9 == 0:
+                c = THATCH[3]
+            roof.dot(x, y, c)
+    for x in range(86, 215):
+        if x % 2 == 0:
+            roof.dot(x, 86, THATCH[2])
+        if x % 4 == 0:
+            roof.dot(x, 87, THATCH[2])
+    roof.rect(136, 66, 28, 2, WOOD)
+    roof.rect(147, 63, 6, 3, THATCH[2])
+    posts = s.layer()
+    for px in (96, 201):
+        posts.rect(px, 86, 3, 38, WOOD)
+        posts.rect(px, 86, 1, 38, WOOD_L)
 
-    booth = s.layer()
-    booth.rect(114, 99, 72, 2, "#4a3a9a")
-    booth.rect(114, 101, 72, 2, LINE)
-    for cx in (129, 171):
-        booth.rect(cx - 7, 96, 15, 3, "#1a1433")
-        booth.rect(cx - 6, 95, 13, 1, "#6b5fb0")
-        booth.rect(cx - 1, 96, 3, 1, PINK)
-    booth.rect(142, 96, 16, 3, LINE)
-    for i, c in enumerate([CYAN, YELLOW, PINK, LIME]):
-        booth.dot(144 + i * 4, 97, c)
-    booth.rect(116, 103, 68, 21, "#140d2e")
-    booth.rect(116, 103, 68, 1, PINK)
-    booth.rect(116, 104, 1, 20, "#7a2a8a")
-    booth.rect(183, 104, 1, 20, "#7a2a8a")
-    booth.rect(112, 124, 76, 2, "#1a1030")
-    for layer in s.frames(4, 1.0):
-        for b in range(14):
-            h = rnd.randrange(3, 14)
-            for j in range(h):
-                c = CYAN if j < 6 else (YELLOW if j < h - 2 or h < 9 else PINK)
-                layer.rect(122 + b * 4, 120 - j, 3, 1, c)
+    a, b = s.frames(2, 1.0)
+    bot(a, BOT_DOWN[:12], 116, 90, ORANGE, "#c96a2a")
+    bot(b, BOT_UP[:12], 116, 90, ORANGE, "#c96a2a")
 
-    crew = [(58, CYAN, "#1a9da0", 0.0), (84, ORANGE, "#c25a1c", 0.35),
-            (204, LIME, "#6aa82a", 0.2), (230, VIOLET, "#7c5ac2", 0.5)]
-    for x, body, dark, delay in crew:
-        s.layer().rect(x + 2, 127, 10, 1, "#1a1030")
-        pal = bot_palette(body, dark)
-        up, down = s.frames(2, 0.7, delay)
-        up.sprite(BOT_UP, x, 113, pal)
-        down.sprite(BOT_DOWN, x, 114, pal)
+    machine = s.layer()
+    panel(machine, 150, 89, 22, 15, CHROME, CHROME_D)
+    machine.rect(151, 89, 20, 2, "#8a99a6")
+    machine.rect(155, 93, 12, 2, "#e4572e")
+    machine.rect(152, 92, 2, 2, "#ffffff")
+    machine.rect(158, 96, 6, 2, "#5a6b75")
+    machine.rect(164, 97, 5, 1, ESPRESSO)
+    machine.rect(154, 102, 14, 1, "#5a6b75")
+    cup(machine, 158, 99)
+    for x in (152, 157, 162):
+        machine.rect(x, 86, 4, 3, CREAM)
+
+    counter = s.layer()
+    counter.rect(102, 103, 96, 1, "#c58a4e")
+    counter.rect(102, 104, 96, 2, WOOD_L)
+    counter.rect(104, 106, 92, 17, WOOD)
+    for x in range(110, 196, 8):
+        counter.rect(x, 106, 1, 17, WOOD_D)
+    counter.rect(102, 123, 96, 1, WOOD_D)
+    centered(counter, "CAFÉ · AI · CODE", 111, CREAM, 300, SMALL)
+    cup(counter, 178, 99)
+    cup(counter, 188, 99)
+    steam(s, [(160, 97), (180, 97), (190, 97)])
+    stools = s.layer()
+    for x in (118, 172):
+        stools.rect(x, 116, 9, 2, "#e4572e")
+        stools.rect(x + 4, 118, 2, 6, "#5a6b75")
+
+    board = s.layer()
+    panel(board, 222, 95, 28, 24, WOOD, WOOD_D)
+    board.rect(224, 97, 24, 20, PANEL)
+    board.rect(224, 119, 2, 6, WOOD)
+    board.rect(246, 119, 2, 6, WOOD)
+    for i, (line, c) in enumerate((("MENU", CREAM), ("AGENTS", PINK), ("MCP", CYAN))):
+        board.text(line, 236 - text_w(line, SMALL) // 2, 99 + i * 6, c, SMALL)
 
     text = s.layer()
-    live = s.blink(1.4, 0.2)
-    sub = "LIVE FROM CANCÚN · AI ENGINEER & TECH PM"
-    sx = centered(text, sub, 3, YELLOW, W + 6)
-    live.rect(sx - 6, 5, 3, 3, "#ff4d5e")
+    sign_title(text, "VICTOR VÁZQUEZ", 12, W)
+    sub = "OPEN DAILY IN CANCÚN · AI ENGINEER & TECH PM"
+    sx = centered(text, sub, 40, ESPRESSO, W + 6)
+    s.blink(1.4, 0.25).rect(sx - 6, 42, 3, 3, "#2fbf71")
 
-    title = "VICTOR VÁZQUEZ"
-    tx = (W - text_w(title, scale=3)) // 2
-    text.text(title, tx, 22, "#2b0b45", scale=3)
-    for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1), (0, 2), (1, 2), (-1, 2)):
-        text.text(title, tx + dx, 19 + dy, PINK, scale=3)
-    text.text(title, tx, 19, lambda j: "#fff5fb" if j < 4 else "#ffc2e2", scale=3)
-
-    label = "TONIGHT'S SET"
-    key_w = text_w("▶ PLAY") + 8
+    label = "TODAY'S BREW"
+    key_w = text_w("ORDER") + 18
     box_w = key_w + text_w(label, scale=2) + 16
-    bx = (W - box_w) // 2
-    panel(text, bx, 46, box_w, 19, "#120a2a", YELLOW)
-    panel(text, bx + 3, 49, key_w, 13, YELLOW, "#c98a1a")
-    play = s.blink(1.0, 0.25)
-    play.text("▶", bx + 7, 52, INK)
-    text.text("PLAY", bx + 7 + text_w("▶ "), 52, INK)
-    text.text(label, bx + key_w + 9, 49, WHITE, scale=2)
+    bx, by = (W - box_w) // 2, 50
+    panel(text, bx, by, box_w, 19, WOOD, WOOD_D)
+    text.rect(bx + 2, by + 1, box_w - 4, 1, WOOD_L)
+    panel(text, bx + 3, by + 3, key_w, 13, CREAM, "#d9b98a")
+    cup(text, bx + 7, by + 7, ESPRESSO, ESPRESSO)
+    s.blink(1.0, 0.0).sprite(["#.#", ".#.", "#.#"], bx + 8, by + 3, {"#": "#b9a88f"})
+    text.text("ORDER", bx + 16, by + 6, ESPRESSO)
+    text.text(label, bx + key_w + 9, by + 3, CREAM, scale=2)
 
-    s.save("hero", "Victor Vázquez, AI engineer and tech PM live from Cancún: AI agents run the decks at a beach club under a crescent moon. Click to see tonight's set.", radius=4)
+    s.save("hero", "Victor Vázquez, AI engineer and tech PM, open daily in Cancún: a beach café where AI agents brew espresso and code on laptops by the Caribbean. Click to see today's brew.", radius=4)
 
 
 # ---------------------------------------------------------------- footer
 
 
-def last_call():
-    W, H, HZ = 300, 84, 60
+def closing_time():
+    W, H, HZ = 300, 84, 58
     s = Scene(W, H, 4)
-    rnd = random.Random(7)
-    sky = s.layer()
-    gradient(sky, [(0, "#1d1045"), (12, "#2d1352"), (22, "#4a1a63"), (31, "#7a2570"), (39, "#ad3470"),
-                   (46, "#e0506a"), (52, "#ff7b54"), (57, "#ffb15c")], W, HZ)
+    rnd = random.Random(5)
+    gradient(s.layer(), [(0, "#4f5fc4"), (10, "#6f6ad0"), (20, "#9a72c8"), (29, "#d27fa8"),
+                         (37, "#f08f8a"), (44, "#ffa66e"), (51, "#ffc56a")], W, HZ)
     sun = s.layer()
-    cx, r = 150, 15
-    for y in range(HZ - r, HZ):
-        for x in range(cx - r, cx + r + 1):
-            if (x - cx) ** 2 + (y - HZ) ** 2 <= r * r:
-                gap = y > HZ - 9 and (HZ - y) % 3 == 0
-                if not gap:
-                    sun.dot(x, y, "#ffe08a" if y < HZ - 9 else "#ffc06a")
+    for y in range(HZ - 14, HZ):
+        for x in range(136, 165):
+            if (x - 150) ** 2 + (y - HZ) ** 2 <= 14 * 14:
+                sun.dot(x, y, "#fff0a8" if (x - 150) ** 2 + (y - HZ) ** 2 <= 100 else "#ffd36a")
     sea = s.layer()
-    for y in range(HZ, 72):
-        for x in range(W):
-            sea.dot(x, y, "#3a1a5a" if y > HZ else "#ffd27a")
+    for y in range(HZ, 68):
+        sea.rect(0, y, W, 1, "#3a5fa8" if y > HZ else "#ffd36a")
     for layer in s.frames(3, 1.6):
-        for y in range(HZ + 2, 72, 2):
-            hw = 4 + (y - HZ)
+        for y in range(HZ + 2, 68, 2):
+            hw = 5 + (y - HZ)
             for _ in range(3):
-                layer.rect(rnd.randrange(cx - hw, cx + hw), y, rnd.randrange(2, 6), 1, rnd.choice(["#ffd27a", "#ff9e6a"]))
+                layer.rect(rnd.randrange(150 - hw, 150 + hw), y, rnd.randrange(2, 6), 1, rnd.choice(["#ffd36a", "#ffb36a"]))
     sand = s.layer()
-    for y in range(72, H):
+    for y in range(68, H):
         for x in range(W):
-            sand.dot(x, y, "#2a1b40" if y > 72 else "#ffd9a0")
-    palm(s, (22, 88), (12, 66), (30, 44), 0, "#1a0b2e")
-    palm(s, (278, 88), (290, 66), (270, 46), 0.8, "#1a0b2e")
-    booth = s.layer()
-    booth.rect(124, 70, 52, 12, "#1a0b2e")
-    booth.rect(122, 68, 56, 2, "#2a1440")
-    booth.rect(124, 70, 52, 1, PINK)
-    sleepy = bot_palette(PINK, "#b02a78")
-    sleepy["e"] = "#1a1033"
-    booth.sprite(BOT_DOWN[2:9], 143, 61, sleepy)
-    for k, layer in enumerate(s.frames(3, 2.4)):
-        for i in range(k + 1):
-            layer.text("Z", 156 + i * 7, 54 - i * 7, "#fff5fb" if i == k else "#c9b8ff", BIG if i == 2 else SMALL)
+            sand.dot(x, y, "#c8955c" if (x * 7 + y * 3) % 11 == 0 else "#d9a96e")
+    palm(s, (22, 88), (12, 66), (30, 44), 0, silhouette("#3a2a4a"))
+    palm(s, (278, 88), (290, 66), (270, 46), 0.8, silhouette("#3a2a4a"))
+    a, b = s.frames(2, 0.9)
+    bot(a, BOT_UP[:12], 143, 53, ORANGE, "#c96a2a")
+    bot(b, BOT_DOWN[:12], 143, 54, ORANGE, "#c96a2a")
+    stand = s.layer()
+    stand.rect(116, 65, 68, 2, WOOD_L)
+    stand.rect(118, 67, 64, 13, WOOD)
+    for x in range(124, 182, 8):
+        stand.rect(x, 67, 1, 13, WOOD_D)
+    for x in (122, 170):
+        stand.rect(x, 63, 9, 2, "#e4572e")
+        stand.rect(x + 1, 57, 1, 6, "#5a6b75")
+        stand.rect(x + 7, 57, 1, 6, "#5a6b75")
+    panel(stand, 136, 70, 28, 9, CREAM, BROWN)
+    stand.text("CLOSED", 139, 72, ESPRESSO, SMALL)
     text = s.layer()
-    tx = (W - text_w("LAST CALL", scale=3)) // 2
-    text.text("LAST CALL", tx, 9, "#2b0b45", scale=3)
-    for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1), (0, 2)):
-        text.text("LAST CALL", tx + dx, 6 + dy, PINK, scale=3)
-    text.text("LAST CALL", tx, 6, "#fff5fb", scale=3)
-    centered(text, "THANKS FOR SCROLLING · SEE YOU AT THE NEXT DEPLOY", 31, "#ffe3f2", W, SMALL)
-    s.save("last-call", "Last call: sunrise over the Caribbean, the DJ bot sleeps on the decks. Thanks for scrolling, see you at the next deploy.", radius=4)
+    sign_title(text, "CLOSING TIME", 6, W)
+    centered(text, "THANKS FOR STOPPING BY · SEE YOU AT THE NEXT DEPLOY", 31, CREAM, W, SMALL)
+    s.save("closing-time", "Closing time: sunset over the Caribbean, the barista bot waves goodbye behind a closed café. Thanks for stopping by, see you at the next deploy.", radius=4)
 
 
-# ---------------------------------------------------------------- impact scoreboard
+# ---------------------------------------------------------------- the receipt
 
 
-def stats():
-    W, H, TW = 400, 76, 95
+RECEIPT = [
+    ("ONLINE SALES, YEAR OVER YEAR", "MANDALA GROUP", "+92%", "#d6336c"),
+    ("REPOSITORIES, ONE ENGINEER", "MANDALA GROUP", "40+", "#1595b8"),
+    ("SEO VISIBILITY PER MONTH", "AMSTAR DMC", "+35%", "#d98a1a"),
+    ("RESERVATIONS VIA CRM AUTOMATION", "MESHICO · DUBAI", "+15%", "#2f9e57"),
+]
+
+
+def receipt():
+    W, H, x0, x1 = 400, 162, 40, 360
     s = Scene(W, H, 3)
-    bg = s.layer()
-    panel(bg, 0, 0, W, H, PANEL, LINE)
-    tiles = [
-        ("MANDALA GROUP", "+92%", "ONLINE SALES", "YEAR OVER YEAR", PINK),
-        ("MANDALA GROUP", "40+", "REPOSITORIES", "ONE ENGINEER", CYAN),
-        ("AMSTAR DMC", "+35%", "SEO VISIBILITY", "PER MONTH", YELLOW),
-        ("MESHICO · DUBAI", "+15%", "RESERVATIONS", "CRM AUTOMATION", LIME),
-    ]
-    text = s.layer()
-    for i, (org, value, l1, l2, c) in enumerate(tiles):
-        x = 4 + i * (TW + 4)
-        panel(bg, x, 4, TW, 68, "#130b33", "#2a1d5c")
-        for b in range(0, TW - 8, 4):
-            bg.rect(x + 4 + b, 43, 2, 1, "#2a1d5c")
-        text.text(org, x + (TW - text_w(org, SMALL)) // 2, 9, MUTED, SMALL)
-        vx = x + (TW - text_w(value, scale=3)) // 2
-        text.text(value, vx + 1, 19, "#2b0b45", scale=3)
-        text.text(value, vx, 17, c, scale=3)
-        text.text(l1, x + (TW - text_w(l1)) // 2, 48, WHITE)
-        text.text(l2, x + (TW - text_w(l2, SMALL)) // 2, 60, MUTED, SMALL)
-    s.save("stats", "Impact: +92% online sales year over year at Mandala Group, 40+ repositories as one engineer, +35% monthly SEO visibility at Amstar DMC, +15% reservations in Dubai via CRM automation.", radius=0)
+    shadow, paper, ink = s.layer(alpha=0.18), s.layer(), s.layer()
+
+    def edge(x):
+        return abs(((x - x0) % 6) - 3)
+
+    for x in range(x0, x1):
+        top, bottom = 1 + edge(x), H - 3 - edge(x)
+        shadow.rect(x + 2, top + 2, 1, bottom - top, "#000000")
+        paper.rect(x, top, 1, bottom - top, "#fffaf0")
+    dim, faint = "#8a7a66", "#cbbca3"
+    centered(ink, "CAFÉ VÁZQUEZ", 12, ESPRESSO, W, scale=2)
+    centered(ink, "CANCUN, MX · ORDER NO. 2026 · SERVED BY AI AGENTS", 30, dim, W, SMALL)
+
+    def dashes(y):
+        for x in range(x0 + 8, x1 - 8, 4):
+            ink.rect(x, y, 2, 1, faint)
+
+    dashes(39)
+    y = 45
+    for item, org, value, c in RECEIPT:
+        ink.text(item, x0 + 10, y, ESPRESSO)
+        ink.text(org, x0 + 10, y + 9, dim, SMALL)
+        vw = text_w(value, scale=2)
+        vx = x1 - 10 - vw
+        ink.text(value, vx, y - 1, c, scale=2)
+        for x in range(x0 + 14 + text_w(item), vx - 4, 3):
+            ink.dot(x, y + 6, faint)
+        y += 20
+    dashes(y)
+    ink.text("TOTAL", x0 + 10, y + 6, ESPRESSO)
+    total = "8+ YEARS IN PRODUCTION"
+    ink.text(total, x1 - 10 - text_w(total), y + 6, ESPRESSO)
+    stamp = s.layer(alpha=0.85)
+    sw = text_w("SHIPPED") + 10
+    sx = (W - sw) // 2 - 20
+    panel(stamp, sx, y + 3, sw, 13, "#fffaf0", "#d6336c")
+    stamp.rect(sx + 2, y + 5, sw - 4, 9, "#fffaf0")
+    stamp.text("SHIPPED", sx + 5, y + 6, "#d6336c")
+    centered(ink, "THANK YOU · TIPS ARE PAID IN GITHUB STARS", y + 21, dim, W, SMALL)
+    s.save("receipt", "The receipt: +92% online sales year over year at Mandala Group, 40+ repositories as one engineer, +35% monthly SEO visibility at Amstar DMC, +15% reservations via CRM automation in Dubai. Total: 8+ years in production.", radius=0)
 
 
-# ---------------------------------------------------------------- stack
+# ---------------------------------------------------------------- the beans (stack)
 
 
 STACK = [
@@ -682,43 +760,45 @@ STACK = [
 
 
 def stack():
-    W = 400
-    rows, y = [], 8
+    W, M = 400, 12
+    rows, y = [], M + 4
     for label, c, items in STACK:
-        rows.append(("label", 8, y, label, c))
+        rows.append(("label", M, y, label, c))
         y += 12
-        x = 8
+        x = M
         for item in items:
             w = text_w(item) + 8
-            if x + w > W - 8:
-                x, y = 8, y + 15
+            if x + w > W - M:
+                x, y = M, y + 15
             rows.append(("chip", x, y, item, c))
             x += w + 4
         y += 21
-    H = y - 6
+    H = y - 6 + 6
     s = Scene(W, H, 3)
-    bg, text = s.layer(), s.layer()
-    panel(bg, 0, 0, W, H, PANEL, LINE)
-    for x, y0 in ((3, 3), (W - 5, 3), (3, H - 5), (W - 5, H - 5)):
-        bg.rect(x, y0, 2, 2, "#3b3170")
-    leds = s.blink(2.0, 0.3)
+    frame, text = s.layer(), s.layer()
+    panel(frame, 0, 0, W, H, WOOD, WOOD_D)
+    frame.rect(2, 1, W - 4, 1, WOOD_L)
+    frame.rect(5, 5, W - 10, H - 10, PANEL)
+    for x, y0 in ((2, 2), (W - 4, 2), (2, H - 4), (W - 4, H - 4)):
+        frame.rect(x, y0, 2, 2, WOOD_D)
+    dots = s.blink(2.0, 0.3)
     for kind, x, y0, label, c in rows:
         if kind == "label":
-            leds.rect(x, y0 + 2, 3, 3, c)
+            dots.rect(x, y0 + 2, 3, 3, c)
             text.text(label, x + 6, y0, c)
         else:
             w = text_w(label) + 8
-            panel(bg, x, y0, w, 13, PANEL2, "#3b3170")
+            panel(frame, x, y0, w, 13, PANEL2, "#4a5a52")
             text.text(label, x + 4, y0 + 3, WHITE)
-    s.save("stack", "The rig. AI and agents: " + ", ".join(STACK[0][2]) + ". Build: " + ", ".join(STACK[1][2])
+    s.save("stack", "The beans. AI and agents: " + ", ".join(STACK[0][2]) + ". Build: " + ", ".join(STACK[1][2])
            + ". Data and infra: " + ", ".join(STACK[2][2]) + ". Growth: " + ", ".join(STACK[3][2]) + ".", radius=0)
 
 
-# ---------------------------------------------------------------- project cards
+# ---------------------------------------------------------------- the menu (project cards)
 
 
 def ill_terminal(s, base, ox, oy):
-    panel(base, ox + 2, oy + 4, 34, 24, "#07051a", "#4a3a9a")
+    panel(base, ox + 2, oy + 4, 34, 24, "#0f1412", "#5a6b75")
     base.rect(ox + 3, oy + 5, 32, 3, LINE)
     for i, c in enumerate(("#ff5f6d", YELLOW, GREEN)):
         base.dot(ox + 5 + i * 3, oy + 6, c)
@@ -726,12 +806,11 @@ def ill_terminal(s, base, ox, oy):
     for j, n in enumerate((14, 9, 18)):
         base.rect(ox + 10, oy + 11 + j * 4, n, 1, [GREEN, CYAN, VIOLET][j])
     s.blink(1.0).rect(ox + 5, oy + 22, 3, 4, WHITE)
-    pal = bot_palette(CYAN, "#1a9da0")
-    base.sprite(BOT_UP[:9], ox + 33, oy + 14, pal)
+    base.sprite(BOT_UP[:9], ox + 33, oy + 14, bot_palette(CYAN, "#2a9fae"))
 
 
 def ill_colosseum(s, base, ox, oy):
-    stone, shade, hole = "#e9c99b", "#c9a46b", "#3b2140"
+    stone, shade, hole = "#e9c99b", "#c9a46b", "#3b2a20"
     for x in range(ox + 2, ox + 46):
         top = oy + 8 + (0 if x < ox + 32 else min(6, (x - ox - 32) // 2))
         for y in range(top, oy + 30):
@@ -742,18 +821,17 @@ def ill_colosseum(s, base, ox, oy):
                 continue
             base.rect(x, row_y + 1, 3, h - 1, hole)
             base.rect(x + 1, row_y, 1, 1, hole)
-    trophy = s.blink(1.6, 0.3)
-    trophy.sprite(["..y..", ".yyy.", "yyyyy", ".yyy.", "y...y"], ox + 21, oy + 1, {"y": YELLOW})
+    s.blink(1.6, 0.3).sprite(["..y..", ".yyy.", "yyyyy", ".yyy.", "y...y"], ox + 21, oy + 1, {"y": YELLOW})
 
 
 def ill_hotel(s, base, ox, oy):
-    base.rect(ox + 6, oy + 6, 18, 24, LINE)
-    base.rect(ox + 6, oy + 6, 18, 1, "#4a3a9a")
+    base.rect(ox + 6, oy + 6, 18, 24, "#4a5a64")
+    base.rect(ox + 6, oy + 6, 18, 1, "#7d8f99")
     win = s.blink(2.2, 0.2)
     rnd = random.Random(3)
     for y in range(oy + 9, oy + 28, 3):
         for x in range(ox + 8, ox + 22, 3):
-            (win if rnd.random() < 0.2 else base).rect(x, y, 2, 2, YELLOW if rnd.random() < 0.65 else "#4a3a9a")
+            (win if rnd.random() < 0.2 else base).rect(x, y, 2, 2, YELLOW if rnd.random() < 0.65 else "#7d8f99")
     base.text("H", ox + 13, oy + 1, PINK, SMALL)
     pts = [(28, 26), (32, 22), (35, 24), (39, 16), (42, 18), (46, 9)]
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
@@ -764,22 +842,22 @@ def ill_hotel(s, base, ox, oy):
 
 
 def ill_stage(s, base, ox, oy):
-    for layer, frame in zip(s.frames(2, 0.8, alpha=0.5), (((14, 30), (34, 30)), ((8, 30), (40, 30)))):
+    for layer, frame in zip(s.frames(2, 0.8, alpha=0.6), (((14, 30), (34, 30)), ((8, 30), (40, 30)))):
         for (sx, ex), c in zip(((ox + 16, ox + frame[0][0]), (ox + 32, ox + frame[1][0])), (PINK, CYAN)):
             layer.line(sx, oy + 6, ex, oy + 26, c)
-    base.rect(ox + 6, oy + 4, 36, 2, "#6b5fb0")
+    base.rect(ox + 6, oy + 4, 36, 2, "#9fb0bd")
     for x in range(ox + 6, ox + 42, 3):
-        base.dot(x, oy + 6, "#4a3a9a")
-    base.rect(ox + 6, oy + 4, 2, 22, "#6b5fb0")
-    base.rect(ox + 40, oy + 4, 2, 22, "#6b5fb0")
+        base.dot(x, oy + 6, "#7d8f99")
+    base.rect(ox + 6, oy + 4, 2, 22, "#9fb0bd")
+    base.rect(ox + 40, oy + 4, 2, 22, "#9fb0bd")
     for x in (ox + 1, ox + 43):
-        base.rect(x, oy + 14, 5, 12, "#1a1433")
-        base.rect(x + 1, oy + 16, 3, 3, "#4a3a9a")
-        base.rect(x + 1, oy + 21, 3, 3, "#4a3a9a")
-    base.rect(ox + 4, oy + 26, 40, 3, LINE)
+        base.rect(x, oy + 14, 5, 12, "#141a17")
+        base.rect(x + 1, oy + 16, 3, 3, "#5a6b75")
+        base.rect(x + 1, oy + 21, 3, 3, "#5a6b75")
+    base.rect(ox + 4, oy + 26, 40, 3, "#4a5a64")
     for x in range(ox + 4, ox + 44, 4):
-        base.rect(x, oy + 29, 3, 2, "#1a1030")
-        base.rect(x + 1, oy + 28, 1, 1, "#1a1030")
+        base.rect(x, oy + 29, 3, 2, "#0f1412")
+        base.rect(x + 1, oy + 28, 1, 1, "#0f1412")
 
 
 def ill_goal(s, base, ox, oy):
@@ -789,8 +867,8 @@ def ill_goal(s, base, ox, oy):
     for y in range(oy + 8, oy + 28):
         for x in range(ox + 6, ox + 36):
             if (x + y) % 3 == 0:
-                base.dot(x, y, "#4a3f8a")
-    base.rect(ox, oy + 28, 48, 3, "#1d7a5c")
+                base.dot(x, y, "#5a6b75")
+    base.rect(ox, oy + 28, 48, 3, "#2e9150")
     ball = ["..www..", ".wkwkw.", "wwwkwww", "wkwwwkw", "wwwkwww", ".wkwkw.", "..www.."]
     for layer, dy in zip(s.frames(2, 0.6), (21, 17)):
         layer.sprite(ball, ox + 38, oy + dy, {"w": WHITE, "k": INK})
@@ -798,18 +876,17 @@ def ill_goal(s, base, ox, oy):
 
 def ill_esli(s, base, ox, oy):
     panel(base, ox + 6, oy + 4, 28, 24, YELLOW, "#c98a1a")
-    gradient_box = [("#7fd3f7", 6), ("#c7a8ff", 6), ("#ff9ccf", 4)]
     y = oy + 6
-    for c, n in gradient_box:
+    for c, n in (("#7fd3f7", 6), ("#c7a8ff", 6), ("#ff9ccf", 4)):
         base.rect(ox + 8, y, 24, n, c)
         y += n
-    base.rect(ox + 8, oy + 22, 24, 4, "#1d7a5c")
+    base.rect(ox + 8, oy + 22, 24, 4, "#2e9150")
     base.rect(ox + 24, oy + 8, 4, 4, "#fff1c1")
     for x, y in ((ox + 10, oy + 8), (ox + 18, oy + 18)):
-        base.rect(x, y, 5, 5, "#07051a")
+        base.rect(x, y, 5, 5, "#0f1412")
     for k, layer in enumerate(s.frames(2, 1.0)):
         layer.rect(ox + 38, oy + 8 + k, 5, 5, "#7fd3f7")
-        layer.rect(ox + 40, oy + 18 - k, 5, 5, "#1d7a5c")
+        layer.rect(ox + 40, oy + 18 - k, 5, 5, "#2e9150")
     base.line(ox + 2, oy + 30, ox + 10, oy + 22, "#c98a1a")
     base.rect(ox + 10, oy + 21, 2, 2, PINK)
 
@@ -817,7 +894,7 @@ def ill_esli(s, base, ox, oy):
 CARDS = [
     ("ai-agent-workflows", "AI-AGENT-WORKFLOWS", "METHODOLOGY", "AI AGENTS AS MY CODE LAYER", PINK, ill_terminal, False),
     ("design-coloseum", "DESIGN COLOSSEUM", "AI · EXPERIMENT", "6 DESIGN SKILLS, SCORED BLIND", YELLOW, ill_colosseum, False),
-    ("pricepoint-pricing-sandbox", "PRICEPOINT", "AI · SAAS", "HOTEL PRICING WITH CLAUDE", CYAN, ill_hotel, False),
+    ("pricepoint-pricing-sandbox", "PRICEPOINT", "AI · SAAS", "HOTEL PRICING WITH AI", CYAN, ill_hotel, False),
     ("vcc-march-06", "VCC-MARCH-06", "3D · WEBGL", "BUILD YOUR OWN FESTIVAL", VIOLET, ill_stage, True),
     ("superfan1", "SUPERFAN1", "SEO · GEO", "WORLD CUP 2026 GUIDE", LIME, ill_goal, False),
     ("esli", "ESLI", "GAME · 110 KB", "A PIXEL QUEST: DO IT SCARED", ORANGE, ill_esli, True),
@@ -828,18 +905,16 @@ def card(slug, name, cat, tagline, accent, ill, live):
     W, H = 128, 80
     s = Scene(W, H, 3)
     base = s.layer()
-    panel(base, 0, 0, W, H, PANEL, accent)
-    panel(base, 2, 2, W - 4, H - 4, PANEL, None)
-    for x in range(3, W - 3):
-        base.dot(x, 3, "#1a1238")
+    panel(base, 0, 0, W, H, WOOD, WOOD_D)
+    base.rect(2, 1, W - 4, 1, WOOD_L)
+    base.rect(3, 3, W - 6, H - 6, PANEL)
     badge = "LIVE" if live else "REPO"
     bw = text_w(badge, SMALL) + 10
-    panel(base, W - bw - 5, 5, bw, 9, "#0f2a1f" if live else PANEL2, GREEN if live else "#4a3a9a")
-    base.text(badge, W - bw + 2, 7, GREEN if live else MUTED, SMALL)
-    dot = s.blink(1.2, 0.2) if live else base
-    dot.rect(W - bw - 2, 8, 2, 3, GREEN if live else MUTED)
+    panel(base, W - bw - 6, 6, bw, 9, "#173527" if live else PANEL2, GREEN if live else "#5a6b75")
+    base.text(badge, W - bw + 1, 8, GREEN if live else MUTED, SMALL)
+    (s.blink(1.2, 0.2) if live else base).rect(W - bw - 3, 9, 2, 3, GREEN if live else MUTED)
     ill(s, base, (W - 48) // 2, 7)
-    base.rect(20, 40, W - 40, 1, LINE)
+    base.rect(20, 40, W - 40, 1, "#3d4b45")
     text = s.layer()
     centered(text, cat, 46, accent, W, SMALL, gap=2)
     centered(text, name, 54, WHITE, W)
@@ -847,25 +922,25 @@ def card(slug, name, cat, tagline, accent, ill, live):
     s.save(f"card-{slug}", f"{name.lower()}: {tagline.lower()}", radius=0)
 
 
-# ---------------------------------------------------------------- icons, bars, buttons
+# ---------------------------------------------------------------- icons, signs, buttons
 
 ICONS = {
-    "about": (["...kkkk...", ".kkddddkk.", ".kdkkkkdk.", "kdkkmmkkdk", "kdkmyymkdk", "kdkmyymkdk", "kdkkmmkkdk", ".kdkkkkdk.", ".kkddddkk.", "...kkkk..."],
-              {"k": "#2b2160", "d": "#5a4ab0", "m": PINK, "y": "#0b0820"}),
-    "impact": (["........c.", ".......ccc", "......c.c.", ".....c..c.", "..y.c...c.", ".y.c....c.", "y..p..ccc.", "...p..c.c.", "..pp.cc.c.", "kkkkkkkkkk"],
-               {"c": CYAN, "y": YELLOW, "p": PINK, "k": "#6b5fb0"}),
-    "headliners": (["....yy....", "....yy....", "...yyyy...", "yyyyyyyyyy", ".yyyyyyyy.", "..yyyyyy..", "..yyoyyy..", ".yyo..yyy.", ".yo....yy.", "yo......oy"],
-                   {"y": YELLOW, "o": ORANGE}),
-    "shipped": (["....pp....", ".p.pppp.p.", "..pppppp..", ".pppkkppp.", "pppk..kppp", "pppk..kppp", ".pppkkppp.", "..pppppp..", ".p.pppp.p.", "....pp...."],
-                {"p": PINK, "k": "#8a1f5a"}),
-    "backstage": (["..k....k..", "...k..k...", "....kk....", "..cccccc..", "..cwwwwc..", "..cwppwc..", "..cwwwwc..", "..ckkkkc..", "..cwwwwc..", "..cccccc.."],
-                  {"k": PINK, "c": CYAN, "w": WHITE, "p": "#2b2160"}),
-    "rig": (["vvvvvvvvvv", "vkkkkkkkkv", "vkkddddkkv", "vkdyyyydkv", "vkdyccydkv", "vkdyyyydkv", "vkkddddkkv", "vkkkyykkkv", "vkkkkkkkkv", "vvvvvvvvvv"],
-            {"v": VIOLET, "k": "#1a1433", "d": "#4a3a9a", "y": YELLOW, "c": INK}),
+    "about": (["..s..s....", ".s..s.....", "..s..s....", "bbbbbbbb..", "bccccccbbb", "bccccccb.b", "bccccccbbb", ".bccccb...", "..bbbb....", "bbbbbbbbbb"],
+              {"s": "#9fb0bd", "b": BROWN, "c": CREAM}),
+    "receipt": ([".kkkkkkkk.", ".kwwwwwwk.", ".kwkkkkwk.", ".kwwwwwwk.", ".kwkkkwwk.", ".kwwwwwwk.", ".kwkkkkwk.", ".kwwwwwwk.", ".kwwwwwwk.", ".k.k.k.k.."],
+                {"k": BROWN, "w": CREAM}),
+    "menu": (["wwwwwwwwww", "wkkkkkkkkw", "wkyyykkkkw", "wkkkkkkkkw", "wkpppkcckw", "wkkkkkkkkw", "wkcccppkkw", "wkkkkkkkkw", "wwwwwwwwww", ".w......w."],
+             {"w": WOOD_L, "k": PANEL, "y": YELLOW, "p": PINK, "c": CYAN}),
+    "specials": (["....yy....", "....yy....", "...yyyy...", "yyyyyyyyyy", ".yyyyyyyy.", "..yyyyyy..", "..yyoyyy..", ".yyo..yyy.", ".yo....yy.", "yo......oy"],
+                 {"y": YELLOW, "o": ORANGE}),
+    "offmenu": (["...kkkk...", ".wwkkkkww.", ".wccccccw.", ".wcllllcw.", ".wccccccw.", ".wcllllcw.", ".wccccccw.", ".wclllccw.", ".wccccccw.", ".wwwwwwww."],
+                {"w": WOOD, "k": "#9fb0bd", "c": CREAM, "l": BROWN}),
+    "beans": (["...bbb....", "..bbbbb...", ".bbbbdbb..", ".bhbdbbb..", ".bhdbbbb..", ".bbdbbbb..", ".bbbdbbb..", "..bbbdb...", "...bbb....", ".........."],
+              {"b": "#8a5530", "d": "#3a2214", "h": "#b87a45"}),
     "education": (["..........", "....kk....", "..kkkkkk..", "kkkkkkkkkk", "..kkkkkkky", "..mkkkkm.y", "..mmmmmm.y", "........yy", "..........", ".........."],
-                  {"k": "#6b5fb0", "m": "#4a3a9a", "y": YELLOW}),
-    "connect": (["..........", "oooooooooo", "ooooo.oooo", ".oooooooo.", "..oo.ooo..", ".oooooooo.", "ooooo.oooo", "oooooooooo", "..........", ".........."],
-                {"o": ORANGE}),
+                  {"k": "#6b7d88", "m": "#4a5a64", "y": YELLOW}),
+    "order": (["....yy....", "....yy....", "...yyyy...", "..yyyyyy..", ".yyyyyyyy.", ".yyyywyyy.", ".yyyyyyyy.", "kkkkkkkkkk", ".kkkkkkkk.", ".........."],
+              {"y": YELLOW, "w": "#fff6c2", "k": BROWN}),
 }
 
 
@@ -877,40 +952,44 @@ def icon(name):
 
 
 BARS = [
-    ("story", "about", "HOW I GOT HERE", "FROM ECOMMERCE MANAGER TO TECH INNOVATION LEAD", PINK),
-    ("career", "impact", "FULL CAREER LOG", "ROLES, DATES AND THE NUMBERS BEHIND THEM", CYAN),
-    ("backstage", "backstage", "BACKSTAGE", "CLIENTS, SIDE PROJECTS AND MORE LIVE DEMOS", YELLOW),
-    ("education", "education", "EDUCATION", "MBA, ENGINEERING AND FOUR LANGUAGES", LIME),
+    ("story", "about", "HOW I GOT HERE", "FROM ECOMMERCE MANAGER TO TECH INNOVATION LEAD"),
+    ("career", "receipt", "FULL CAREER LOG", "ROLES, DATES AND THE NUMBERS BEHIND THEM"),
+    ("offmenu", "offmenu", "OFF THE MENU", "CLIENTS, SIDE PROJECTS AND MORE LIVE DEMOS"),
+    ("education", "education", "EDUCATION", "MBA, ENGINEERING AND FOUR LANGUAGES"),
 ]
 
 
-def bar(slug, ico, title, subtitle, accent):
+def bar(slug, ico, title, subtitle):
     W, H = 300, 34
     s = Scene(W, H, 4)
     base = s.layer()
-    panel(base, 0, 0, W, H, PANEL, accent)
-    panel(base, 6, 7, 22, 20, PANEL2, "#3b3170")
+    panel(base, 0, 0, W, H, WOOD, WOOD_D)
+    base.rect(2, 1, W - 4, 1, WOOD_L)
+    for y in (11, 22):
+        base.rect(2, y, W - 4, 1, "#6a4423")
+    for x, y in ((3, 3), (W - 5, 3), (3, H - 5), (W - 5, H - 5)):
+        base.rect(x, y, 2, 2, ESPRESSO)
+    panel(base, 8, 7, 22, 20, CREAM, "#d9b98a")
     rows, pal = ICONS[ico]
-    base.sprite(rows, 7, 7, pal, 2)
-    base.text(title, 36, 7, WHITE, scale=2)
-    base.text(subtitle, 36, 24, MUTED, SMALL)
-    hint = "OPEN"
-    hx = W - text_w(hint) - 18
-    base.text(hint, hx, 14, YELLOW)
-    s.blink(1.0, 0.2).text("▼", W - 14, 14, YELLOW)
+    base.sprite(rows, 9, 7, pal, 2)
+    base.text(title, 38, 7, CREAM, scale=2)
+    base.text(subtitle, 38, 24, "#f3d9a8", SMALL)
+    hx = W - text_w("OPEN") - 20
+    base.text("OPEN", hx, 14, YELLOW)
+    s.blink(1.0, 0.2).text("▼", W - 16, 14, YELLOW)
     s.save(f"bar-{slug}", f"{title.title()}: {subtitle.lower()}. Click to open.", radius=0)
 
 
 BUTTONS = [
-    ("website", "ACIDMKT.COM", PINK, "#b02a78", ["..kkk..", ".k.k.k.", "kkkkkkk", "k..k..k", "kkkkkkk", ".k.k.k.", "..kkk.."]),
-    ("linkedin", "LINKEDIN", CYAN, "#1a9da0", ["kkkkkkk", "k.kkkkk", "kkkkkkk", "k.k..kk", "k.k.k.k", "k.k.k.k", "kkkkkkk"]),
-    ("portfolio", "PORTFOLIO", YELLOW, "#c98a1a", ["kkkkkkk", "k.....k", "k.k...k", "k...k.k", "k..kkkk", "k.kkkkk", "kkkkkkk"]),
+    ("hire", "HIRE ME", YELLOW, "#c98a1a", ["kkkkkkk", "kk...kk", "k.k.k.k", "k..k..k", "k.....k", "kkkkkkk", "......."]),
+    ("linkedin", "LINKEDIN", CYAN, "#2a9fae", ["kkkkkkk", "k.kkkkk", "kkkkkkk", "k.k..kk", "k.k.k.k", "k.k.k.k", "kkkkkkk"]),
+    ("website", "ACIDMKT.COM", PINK, "#c95a80", ["..kkk..", ".k.k.k.", "kkkkkkk", "k..k..k", "kkkkkkk", ".k.k.k.", "..kkk.."]),
+    ("portfolio", "PORTFOLIO", LIME, "#7fae3f", ["kkkkkkk", "k.....k", "k.k...k", "k...k.k", "k..kkkk", "k.kkkkk", "kkkkkkk"]),
 ]
 
 
 def button(slug, label, face, shade, glyph_rows):
-    tw = text_w(label)
-    W, H = tw + 22, 15
+    W, H = text_w(label) + 22, 15
     s = Scene(W, H, 4)
     base = s.layer()
     panel(base, 0, 0, W, H, shade, INK)
@@ -922,9 +1001,11 @@ def button(slug, label, face, shade, glyph_rows):
 
 def main():
     OUT.mkdir(exist_ok=True)
+    for old in OUT.glob("*.svg"):
+        old.unlink()
     hero()
-    last_call()
-    stats()
+    closing_time()
+    receipt()
     stack()
     for c in CARDS:
         card(*c)
