@@ -893,10 +893,10 @@ def ill_esli(s, base, ox, oy):
 
 CARDS = [
     ("ai-agent-workflows", "AI-AGENT-WORKFLOWS", "METHODOLOGY", "AI AGENTS AS MY CODE LAYER", PINK, ill_terminal, False),
-    ("design-coloseum", "DESIGN COLOSSEUM", "AI · EXPERIMENT", "6 DESIGN SKILLS, SCORED BLIND", YELLOW, ill_colosseum, False),
-    ("pricepoint-pricing-sandbox", "PRICEPOINT", "AI · SAAS", "HOTEL PRICING WITH AI", CYAN, ill_hotel, False),
+    ("design-coloseum", "DESIGN COLOSSEUM", "AI · EXPERIMENT", "6 DESIGN SKILLS, SCORED BLIND", YELLOW, ill_colosseum, True),
+    ("pricepoint-pricing-sandbox", "PRICEPOINT", "AI · SAAS", "HOTEL PRICING WITH AI", CYAN, ill_hotel, True),
     ("vcc-march-06", "VCC-MARCH-06", "3D · WEBGL", "BUILD YOUR OWN FESTIVAL", VIOLET, ill_stage, True),
-    ("superfan1", "SUPERFAN1", "SEO · GEO", "WORLD CUP 2026 GUIDE", LIME, ill_goal, False),
+    ("superfan1", "SUPERFAN1", "SEO · GEO", "WORLD CUP 2026 GUIDE", LIME, ill_goal, True),
     ("esli", "ESLI", "GAME · 110 KB", "A PIXEL QUEST: DO IT SCARED", ORANGE, ill_esli, True),
 ]
 
