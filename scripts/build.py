@@ -891,12 +891,34 @@ def ill_esli(s, base, ox, oy):
     base.rect(ox + 10, oy + 21, 2, 2, PINK)
 
 
+def ill_tracking(s, base, ox, oy):
+    panel(base, ox + 2, oy + 4, 30, 24, "#0f1412", "#5a6b75")
+    base.rect(ox + 3, oy + 5, 28, 3, LINE)
+    for i, c in enumerate(("#ff5f6d", YELLOW, GREEN)):
+        base.dot(ox + 5 + i * 3, oy + 6, c)
+    for i, (h, c) in enumerate(((6, CYAN), (11, PINK), (8, YELLOW), (14, GREEN))):
+        base.rect(ox + 6 + i * 6, oy + 26 - h, 4, h, c)
+    for k, layer in enumerate(s.frames(3, 1.2)):
+        layer.rect(ox + 29 + k * 2, oy + 16 - k * 2, 2, 2, CYAN)
+    cx, cy, r = ox + 39, oy + 12, 7
+    for y in range(cy - r - 1, cy + r + 2):
+        for x in range(cx - r - 1, cx + r + 2):
+            d2 = (x - cx) ** 2 + (y - cy) ** 2
+            if d2 <= (r - 2) ** 2 + r:
+                base.dot(x, y, "#173527")
+            elif d2 <= r * r + r:
+                base.dot(x, y, WHITE)
+    base.line(cx - 3, cy, cx - 1, cy + 2, GREEN)
+    base.line(cx - 1, cy + 2, cx + 3, cy - 2, GREEN)
+    base.line(cx + 5, cy + 5, cx + 8, cy + 9, WOOD_L, 2)
+
+
 CARDS = [
+    ("claude-tracking", "CLAUDE-TRACKING", "OPEN SOURCE · PLUGIN", "AUDITS GRADED BY THE NETWORK", GREEN, ill_tracking, False),
     ("ai-agent-workflows", "AI-AGENT-WORKFLOWS", "METHODOLOGY", "AI AGENTS AS MY CODE LAYER", PINK, ill_terminal, False),
     ("design-coloseum", "DESIGN COLOSSEUM", "AI · EXPERIMENT", "6 DESIGN SKILLS, SCORED BLIND", YELLOW, ill_colosseum, True),
     ("pricepoint-pricing-sandbox", "PRICEPOINT", "AI · SAAS", "HOTEL PRICING WITH AI", CYAN, ill_hotel, True),
     ("vcc-march-06", "VCC-MARCH-06", "3D · WEBGL", "BUILD YOUR OWN FESTIVAL", VIOLET, ill_stage, True),
-    ("superfan1", "SUPERFAN1", "SEO · GEO", "WORLD CUP 2026 GUIDE", LIME, ill_goal, True),
     ("esli", "ESLI", "GAME · 110 KB", "A PIXEL QUEST: DO IT SCARED", ORANGE, ill_esli, True),
 ]
 

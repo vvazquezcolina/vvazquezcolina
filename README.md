@@ -18,6 +18,7 @@
 - **AI agents as my code layer**: Claude Code, Codex and Cursor ship production work across 40+ repositories. The method is open in [ai-agent-workflows](https://github.com/vvazquezcolina/ai-agent-workflows).
 - **One source of truth for delivery**: moving Mandala Group's project management to a single GitHub Projects ecosystem across 40+ repositories.
 - **AI WhatsApp agents + CRM**: first-touch customer service for nightlife brands in Mexico and Madrid.
+- **New on the menu**: [claude-tracking](https://github.com/vvazquezcolina/claude-tracking), an open-source Claude Code plugin for tracking audits graded by real network hits.
 
 <a href="mailto:vvazquezcolina@gmail.com?subject=Hi%20Victor"><img src="./assets/btn-hire.svg" height="52" alt="Hire me: email vvazquezcolina@gmail.com" /></a> <a href="https://www.linkedin.com/in/vvazquezcolina"><img src="./assets/btn-linkedin.svg" height="52" alt="Victor Vázquez on LinkedIn" /></a>
 </details>
@@ -25,7 +26,7 @@
 <p align="center">
   <b>Victor Vázquez</b> builds AI-powered products, agents and automations from Cancún, Mexico.<br />
   Tech Innovation & PM at <b>Mandala Group</b>. Previously Senior AI Developer at <b>Pricepoint</b> (Montreal). Founder of <b>ACID MKT</b>.<br />
-  <a href="mailto:vvazquezcolina@gmail.com?subject=Hi%20Victor">Hire me</a> for AI builds, automations and consulting.
+  <a href="mailto:vvazquezcolina@gmail.com?subject=Hi%20Victor">Hire me</a> for AI builds, automations and consulting · <a href="https://victor-vazquez.vercel.app">Portfolio</a>
 </p>
 
 ## <a name="h-about"><img src="./assets/h-about.svg" width="30" height="30" alt="" /></a> About Me
@@ -70,13 +71,13 @@ Numbers from real jobs, not side projects.
 
 Everything on the board is public, and every dish was cooked with AI agents in the loop.
 
-<p><a href="https://github.com/vvazquezcolina/ai-agent-workflows"><img src="./assets/card-ai-agent-workflows.svg" width="33%" align="top" alt="ai-agent-workflows: AI agents as my code layer" /></a><a href="https://github.com/vvazquezcolina/design-coloseum"><img src="./assets/card-design-coloseum.svg" width="33%" align="top" alt="Design Colosseum: six AI design skills, scored blind" /></a><a href="https://github.com/vvazquezcolina/pricepoint-pricing-sandbox"><img src="./assets/card-pricepoint-pricing-sandbox.svg" width="33%" align="top" alt="pricepoint-pricing-sandbox: hotel pricing with AI" /></a><a href="https://github.com/vvazquezcolina/vcc-march-06"><img src="./assets/card-vcc-march-06.svg" width="33%" align="top" alt="vcc-march-06: build your own festival" /></a><a href="https://github.com/vvazquezcolina/superfan1"><img src="./assets/card-superfan1.svg" width="33%" align="top" alt="superfan1: World Cup 2026 guide" /></a><a href="https://github.com/vvazquezcolina/esli"><img src="./assets/card-esli.svg" width="33%" align="top" alt="Esli: a pixel quest, do it scared" /></a></p>
+<p><a href="https://github.com/vvazquezcolina/claude-tracking"><img src="./assets/card-claude-tracking.svg" width="33%" align="top" alt="claude-tracking: Claude Code plugin, tracking audits graded by the network" /></a><a href="https://github.com/vvazquezcolina/ai-agent-workflows"><img src="./assets/card-ai-agent-workflows.svg" width="33%" align="top" alt="ai-agent-workflows: AI agents as my code layer" /></a><a href="https://github.com/vvazquezcolina/design-coloseum"><img src="./assets/card-design-coloseum.svg" width="33%" align="top" alt="Design Colosseum: six AI design skills, scored blind" /></a><a href="https://github.com/vvazquezcolina/pricepoint-pricing-sandbox"><img src="./assets/card-pricepoint-pricing-sandbox.svg" width="33%" align="top" alt="pricepoint-pricing-sandbox: hotel pricing with AI" /></a><a href="https://github.com/vvazquezcolina/vcc-march-06"><img src="./assets/card-vcc-march-06.svg" width="33%" align="top" alt="vcc-march-06: build your own festival" /></a><a href="https://github.com/vvazquezcolina/esli"><img src="./assets/card-esli.svg" width="33%" align="top" alt="Esli: a pixel quest, do it scared" /></a></p>
 
+- **[claude-tracking](https://github.com/vvazquezcolina/claude-tracking)**: open-source Claude Code plugin that audits GA4, Google Tag Manager and Meta Pixel / Conversions API from the hits that actually leave the browser. Closed loop: Claude proposes a fix, re-runs the capture, and closes the item only when the network agrees. `/plugin marketplace add vvazquezcolina/claude-tracking`
 - **[ai-agent-workflows](https://github.com/vvazquezcolina/ai-agent-workflows)**: my production setup for running AI agents as the primary code-execution layer. Skills, multi-agent workflows, standards (code quality, testing, observability, release safety) and case studies from a 40+ repo single-engineer portfolio.
 - **[design-coloseum](https://github.com/vvazquezcolina/design-coloseum)**: a blind, controlled experiment. Six AI design skills and a no-skill control built the same site three times; 21 sites scored by code across 10 design dimensions. [See the results](https://design-colosseum.vercel.app)
 - **[pricepoint-pricing-sandbox](https://github.com/vvazquezcolina/pricepoint-pricing-sandbox)**: AI-driven hotel pricing. Next.js 14, Prisma, an LLM pricing rationale (OpenAI) with a zero-cost rules-engine demo mode, Vitest and GitHub Actions CI, built end to end with the method above. [Live demo](https://pricepoint-pricing-sandbox.vercel.app)
 - **[vcc-march-06](https://github.com/vvazquezcolina/vcc-march-06)**: interactive festival builder. Design a lineup, sculpt a 3D mainstage with React Three Fiber, pick a venue on Google Maps, export a poster. [Live demo](https://vcc-march-06.vercel.app)
-- **[superfan1](https://github.com/vvazquezcolina/superfan1)**: a Spanish-language World Cup 2026 travel guide built for search engines and LLMs. Next.js 16, schema-dts and llms.txt. [Live](https://www.superfaninfo.com)
 - **[esli](https://github.com/vvazquezcolina/esli)**: *Las Piezas de Mí*, a ~110 KB browser game about a painter who is scared of everything and goes anyway. [Play it](https://esli.vercel.app)
 
 ## <a name="h-specials"><img src="./assets/h-specials.svg" width="30" height="30" alt="" /></a> House Specials
@@ -110,6 +111,7 @@ Not on the board, but the kitchen makes it anyway.
 
 **More public demos**
 
+- **[superfan1](https://github.com/vvazquezcolina/superfan1)**: a Spanish-language World Cup 2026 travel guide built for search engines and LLMs. Next.js 16, schema-dts and llms.txt. [Live](https://www.superfaninfo.com)
 - **[coffee-rush](https://github.com/vvazquezcolina/coffee-rush)**: zero-dependency retro 2D arcade on the Canvas API. Fitting, for a café. [Play it](https://coffee-rush.vercel.app)
 - **[tulumtkts2](https://github.com/vvazquezcolina/tulumtkts2)**: trilingual tourism platform for Tulum. React, Express, TypeScript and Travelpayouts. [Live](https://www.tulumtkts.com)
 </details>
@@ -148,7 +150,7 @@ Tables are open. Ring the bell.
   <a href="mailto:vvazquezcolina@gmail.com?subject=Hi%20Victor"><img src="./assets/btn-hire.svg" height="52" alt="Hire me: email vvazquezcolina@gmail.com" /></a>
   <a href="https://www.linkedin.com/in/vvazquezcolina"><img src="./assets/btn-linkedin.svg" height="52" alt="Victor Vázquez on LinkedIn" /></a>
   <a href="https://www.acidmkt.com/"><img src="./assets/btn-website.svg" height="52" alt="acidmkt.com, Victor Vázquez's agency website" /></a>
-  <a href="https://www.acidmkt.com/portafolio-web"><img src="./assets/btn-portfolio.svg" height="52" alt="ACID MKT web portfolio" /></a>
+  <a href="https://victor-vazquez.vercel.app"><img src="./assets/btn-portfolio.svg" height="52" alt="Victor Vázquez portfolio site" /></a>
 </p>
 
 <img src="./assets/closing-time.svg" width="1200" height="336" alt="Closing time: sunset over the Caribbean, the barista bot waves goodbye behind a closed café. Thanks for stopping by, see you at the next deploy." />
