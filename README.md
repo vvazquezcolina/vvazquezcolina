@@ -25,7 +25,7 @@
 
 <p align="center">
   <b>Victor Vázquez</b> builds AI-powered products, agents and automations from Cancún, Mexico.<br />
-  Tech Innovation & PM at <b>Mandala Group</b>. Previously Senior AI Developer at <b>Pricepoint</b> (Montreal). Founder of <b>ACID MKT</b>.<br />
+  Tech Innovation & PM at <b>Mandala Group</b>. Previously Senior AI Developer at <b>Pricepoint</b> (Montreal). Founder of <b>ACID MKT</b>, partner at <b>Sesh With Friends</b>.<br />
   <a href="mailto:vvazquezcolina@gmail.com?subject=Hi%20Victor">Hire me</a> for AI builds, automations and consulting · <a href="https://victor-vazquez.vercel.app">Portfolio</a>
 </p>
 
@@ -60,6 +60,8 @@ Numbers from real jobs, not side projects.
 
 | Where | Role | Result |
 |---|---|---|
+| **Sesh With Friends** · Mexico & Canada | Partner & Sales Engineer *(2025 to present)* | AI and automation audits for freelancers and small businesses, turned into custom AI workflows |
+| **ACID MKT** · Cancún | Founder & Sales Engineer *(2020 to present)* | End-to-end pre-sales for web, SEO and AI automation projects: discovery, scoping, proposals, quotes and demos |
 | **Pricepoint** · Montreal (remote) | Senior AI Developer, contractor *(Aug 2026 to Dec 2026)* | Shipped on an AI-powered hotel-pricing SaaS with AI agents as the primary execution layer |
 | **Mandala Group** · Cancún | Tech Innovation & Lead Engineer *(Dec 2025 to present)* | AI-agent-driven dev workflows · architecture and CI/CD across 40+ repos · 3–5× output vs prior baseline |
 | **Mandala Group** · Cancún | Lead Engineer, Ecommerce & Web Platform *(Feb 2019 to present)* | **+92%** annual online sales after a full platform rebuild and campaign overhaul |
@@ -102,7 +104,8 @@ Not on the board, but the kitchen makes it anyway.
 
 **Beyond Mandala**
 
-- **[ACID MKT](https://www.acidmkt.com/)** *(my own agency, Cancún, founded 2020)*: digital marketing studio serving clients across Mexico (web, SEO, branding, social media). Full portfolio at **[acidmkt.com/portafolio-web](https://www.acidmkt.com/portafolio-web)**.
+- **[ACID MKT](https://www.acidmkt.com/)** *(my own agency, Cancún, founded 2020)*: digital marketing studio serving clients across Mexico (web, SEO, branding, social media). I run pre-sales end to end: discovery, technical scoping, proposals and demos. Full portfolio at **[acidmkt.com/portafolio-web](https://www.acidmkt.com/portafolio-web)**.
+- **[Sesh With Friends](https://www.seshwithfriends.org)** *(partner, Sales Engineer, since 2025)*: AI training and consulting for freelancers and small businesses, from Mexico and Canada. AI and automation audits, workshops and custom AI workflows; I lead sales and match each business with the right tools.
 - **Ryallgraber.com** *(client since 2020, 5+ year engagement)*: website, digital strategy, automations and hands-on training in AI tooling for day-to-day operations.
 - **Nova CRM** *(with Osuna AI)*: multi-tenant SaaS on **NocoBase + PostgreSQL**, WhatsApp chatbot via **Baileys**, BYOK across 8 AI providers, 10 industry templates, 4 pricing tiers.
 - **Terranova Hub** *(Pazos Holding, Dominican Republic)*: CRM + AI WhatsApp bot first built for Terranova (Punta Cana), now supporting **multiple verticals under Pazos Holding**. Contacts, Grok-powered quoting, media hub, financial tracker, referral engine, bilingual ES/EN.
